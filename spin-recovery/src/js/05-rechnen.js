@@ -55,7 +55,7 @@ function matOf(Q) { const [a, b, c, d] = Q; return [a * a + b * b - c * c - d * 
 function inertia(o) { const B = o.B || 0; return B >= 0 ? { Ix: AC.Ix, Iy: AC.Iy + B * 1000, Iz: AC.Iz + B * 1000 } : { Ix: AC.Ix - B * 1000, Iy: AC.Iy, Iz: AC.Iz - B * 1000 }; }   // B > 0: Masse in Bug und Heck, B < 0: in den Flügelspitzen
 function start(o) {
   const ft = o.ft || 8000, V = tasOf(o.ias || 62, ft) * KTM, a = (o.a0 === undefined ? 9 : o.a0) * _D, Q = quatOf((o.bank || 0) * _D, a + (o.gam || 0) * _D, (o.hdg || 0) * _D);
-  return { u: V * Math.cos(a), v: 0, w: V * Math.sin(a), p: 0, q: 0, r: 0, Q, N: o.N || 0, E: o.E || 0, h: ft * FTM, t: 0, turns: 0, nz: 1, ny: 0, c: { el: 0, ai: 0, ru: 0, th: 0.2 }, oc: {} };
+  return { u: V * Math.cos(a), v: 0, w: V * Math.sin(a), p: 0, q: 0, r: 0, Q, N: o.N || 0, E: o.E || 0, h: ft * FTM, t: 0, turns: 0, nz: 1, ny: 0, om: 0, c: { el: 0, ai: 0, ru: 0, th: 0.2 }, oc: {} };
 }
 // Ein Zeitschritt. want: gewünschte Ruder, die Hand bewegt sie mit endlicher Geschwindigkeit
 const RATE = { el: 3.2, ai: 3.5, ru: 3.2, th: 1.4 };

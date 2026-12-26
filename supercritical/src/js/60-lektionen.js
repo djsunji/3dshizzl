@@ -71,7 +71,7 @@ const LESSONS = [
     q: { q: 'Why does a flat upper surface weaken the shock?', a: ['The air accelerates less over a surface with little curvature', 'The air under the wing becomes supersonic', 'It makes the boundary layer thicker', 'It increases the angle of attack'], c: 0, why: 'A lower Mach number ahead of the shock gives a smaller pressure jump.' } },
   { t: 'How thick can it be?', s: 'Thickness costs Mach number', set: { place: 'tun', view: 'side', foil: 's', t: 15, M: 74 }, labels: ['Shock wave', 'Separated flow'],
     b: `<p>A thicker section pushes the air more out of the way. The air gets faster and the shock comes earlier. This one is <b><span data-v="t"></span></b> thick.</p><ul><li>Mach number before the shock: <b><span data-v="m1"></span></b>.</li><li>Rule of thumb by NASA: <b>1 %</b> more thickness costs about <b>.01</b> of Mach number.</li><li>Compare: a <b>classic</b> wing of 9 % behaves about like a <b>supercritical</b> one of 13 to 14 %.</li></ul>`,
-    acts: [['t:9', '9 %'], ['t:12', '12 %'], ['t:15', '15 %'], ['foil:n', 'Classic'], ['foil:s', 'Supercritical']],
+    acts: [['dicke:9', '9 %'], ['dicke:12', '12 %'], ['dicke:15', '15 %'], ['foil:n', 'Classic'], ['foil:s', 'Supercritical']],
     x: 'For the same drag divergence Mach number a supercritical wing can be thicker than a conventional wing.',
     q: { q: 'What happens to Mcrit and Mdd when the wing gets thicker?', a: ['Both decrease', 'Both increase', 'Mcrit increases and Mdd decreases', 'They do not change'], c: 0, why: 'The air accelerates more around a thick section.' } },
   { g: 'Three ways to spend the gain' },
@@ -149,7 +149,7 @@ const toSky = m => { if (inPl(m)) return; Object.assign(S, DEF()); S.mode = m; S
 const WAY = { fast: { us: 25, ut: 11, um: 81 }, thick: { us: 25, ut: 15, um: 76 }, straight: { us: 12, ut: 11, um: 76 }, old: { us: 25, ut: 11, um: 76, uf: 'n' } };
 const CFG = { 'f8.flow': () => { S.skin = S.pocket = true; S.am = 98; go('near'); }, duo: () => { toHome('tun'); S.duo = true; S.view = 'rear'; reframe(); } };
 const reframe = () => { placeAll(0); go(S.view); };                                                 // von zwei auf ein Flügelstück oder zurück: die Stücke rücken, das Bild mit
-function act(c) {
+function act(c) { c = c.replace(/^dicke:/, 't:');   // «t:» allein heisst im Rahmen Zeit (Knopf «Watch from the start»)
   const i = c.indexOf(':'), k = i < 0 ? c : c.slice(0, i), v = i < 0 ? '' : c.slice(i + 1), n = +v;
   if (k === 'tab') { Rahmen.show(v, true); return; } if (k === 'view') { go(v); return; }
   if (k === 'mode') toSky(v); else if (k === 'cfg') CFG[v](); else if (k === 'task') startTask(v); else if (k === 'chart') { toHome('tun'); S.chart = v; }
@@ -160,7 +160,7 @@ function act(c) {
   }
   S.fb = ''; if (k === 'check') checkTask(); changed(); syncUi();
 }
-function lesActive(c) {
+function lesActive(c) { c = c.replace(/^dicke:/, 't:');
   const i = c.indexOf(':'), k = i < 0 ? c : c.slice(0, i), v = c.slice(i + 1), n = +v, h = HOME[k]; if (h && h !== S.place) return false;
   if (k === 'view') return S.view === v; if (k === 'mode') return inPl(v); if (k === 'task') return S.task === v; if (k === 'chart') return chartKey() === v; if (k === 'way') return S.place === 'use' && S.uw === v; if (k === 'cfg') return v === 'duo' ? S.place === 'tun' && S.duo : inPl('f8') && S.skin && S.am === 98;
   if (NUM.includes(k)) return Math.abs(S[k] - n) < 0.001 && !(['a', 'b'].includes(k) && S.foil !== 'own'); if (BOOL.includes(k)) return S[k] === n > 0; if (k === 'foil') return !S.duo && S.foil === v; if (TXT.includes(k)) return S[k] === v; return false;

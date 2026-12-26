@@ -83,7 +83,7 @@ function placeScene(dt, time) {
   if (S.mode === 'cheese') {
     placeSky(6000); placeLand(true, 6000, false); setSkin(1);
     const stopI = placeCheese(S.t, time);
-    CHEESE.layers.forEach((L, i) => setLabel(HOLE_LB[i], S.plugs[i] ? L.plug : L.hole, S.plugs[i] ? 'hole plugged' : i < 3 ? 'latent condition' : i === 3 ? 'active failure' : 'defence failed'));
+    CHEESE.layers.forEach((L, i) => setLabel(HOLE_LB[i], S.plugs[i] ? LAYERS[i].plug : L.hole, S.plugs[i] ? 'hole plugged' : i < 3 ? 'latent condition' : i === 3 ? 'active failure' : 'defence failed'));
     HOLE_LB.forEach((o, i) => o.d.style.setProperty('--c', S.plugs[i] ? '#16a34a' : '#e0364b'));
     cur = { k: 'cheese', stopI };
     placeMark(null); placePlank(false); placeCone(false); placeSpeak(null, time);

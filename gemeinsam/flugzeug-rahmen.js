@@ -118,7 +118,9 @@ body[data-mode="sys"] .ar-side .rpback{display:block}
   .ar-stage #legend,.ar-stage #hint{display:none}
   .ar-stage #arOpt{left:6px;bottom:6px}
   body.ar-opt .ar-stage #bar{bottom:46px}
-}`;
+}
+@media (max-width: 820px) { #pofHud { left: 8px; top: 8px; right: 8px; max-width: none; padding: 5px 9px 6px; } #pofHud dl { gap: 1px 8px; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; } #pofHud dl div { gap: 0; } #pofHud dt { font-size: 9.5px; } #pofHud dd { font-size: 12px; } #pofHud .st { margin-top: 4px; gap: 3px; max-width: none; } #pofHud .st span { font-size: 10px; padding: 2px 5px 2px 3px; } }   /* Handy: Werte klein, das Flugzeug bleibt sichtbar (Bug-Check 25.12.2026) */
+@media (min-width:821px){.ar-tabs{gap:0}.ar-tab{white-space:nowrap;padding-left:9px;padding-right:9px}}`;
 
 function build(shell, meta) {
   let h = shell;

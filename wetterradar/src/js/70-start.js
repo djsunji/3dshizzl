@@ -13,7 +13,7 @@ label('Beam centre', '', CBEAM, () => { const c = focCell(), nm = c ? nmTo(c) * 
 label('Beam', '3.5° wide', CBEAM, () => kAt(S.rng * 0.42, S.tilt, RAD.az), () => out() && (S.view === 'over' || S.view === 'chase') && S.fan && !S.lit, 3);
 label('Freezing level', '13,000 ft', '#0ea5e9', () => V(FRZG.position.x - 21, FRZ * EX, FRZG.position.z + 21), () => out() && FRZG.visible, 2);
 label('Radar shadow', '', CSH, () => { const c = focCell(), b = Math.atan2(c.x - S.ac.x, -(c.z - S.ac.z)) / DEG, nm = Math.min(S.rng * 0.93, nmTo(c) + 17); return kAt(nm, S.tilt, w180(b - S.ac.hdg)); }, () => wx() && S.shad && !!focCell() && nmTo(focCell()) + 8 < S.rng, 1);
-label('20 NM', '', CMID, () => { const c = focCell(); return V(c.x - edge(c) - 20 * NMK, S.ac.ft * FTK * EX, c.z); }, () => wx() && S.ring, 2);
+label('20 NM', '', CMID, () => { const c = focCell(); return V(c.x - edge(c) - 20 * NMK, S.ac.ft * FTK * EX, c.z); }, () => wx() && S.ring && !!focCell(), 2);
 label('Microburst', '', '#e0263c', () => { const c = CELLS[0]; return V(c.x, 2.1 * EX, c.z); }, () => wx() && !!S.ph, 1);
 label('Runway 35R', '', '#64748b', () => V(RWY.x + RDIR.x * 2.6, RWY.el * EX + 0.05, RWY.z + RDIR.z * 2.6), () => out() && !!S.ph && S.view !== 'top', 2);
 for (const [n, la, lo] of [['Lago Maggiore', 46.0, 8.68], ['Lago di Como', 46.02, 9.27], ['Milano', 45.465, 9.19], ['Lago di Lugano', 45.97, 8.97], ['Novara', 45.446, 8.62], ['Torino', 45.07, 7.68], ['Zürich', 47.38, 8.54]]) { const p = ll(la, lo); label(n, '', n[0] === 'L' ? '#0ea5e9' : '#64748b', () => V(p.x, (hK(p.x, p.z) + 0.1) * EX, p.z), () => out() && S.mode === 'map' && farV(S.view), n[0] === 'L' ? 1 : 3); }

@@ -239,9 +239,10 @@ html,body{overscroll-behavior:none}
 #labels .lbl[data-ar-f=dot] *,#labels .lbl[data-ar-f=dot]::before,#labels .lbl[data-ar-f=dot]::after{display:none!important}
 #labels .lbl[data-ar-f=dot]::before{content:"";display:block!important;position:absolute!important;inset:-14px;background:none!important;border:0!important}
 #labels .lbl[data-ar-f=hide]{display:none!important}
+#labels .lbl[data-ar-u]{opacity:0!important;pointer-events:none!important}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
-@media (max-width:820px){.ar-fk-on #hint{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
+@media (max-width:820px){.ar-fk-on #hint,.ar-fk-on #call{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
 /* Vorlesen (Dejan, 24.12.2026): «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
 .ar-lies{display:flex;align-items:center;gap:6px;flex:none}
 .ar-lies.frei{margin:8px 0 10px}
@@ -512,7 +513,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 .res td{padding:6px 0;border-top:1px solid var(--ar-border);vertical-align:top}
 .res td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ar-muted)}
-#legend{position:absolute;right:16px;bottom:64px;z-index:3;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:600 11.5px/1.3 var(--ar-font);color:var(--ar-text);display:grid;gap:3px}
+#legend{position:absolute;right:16px;bottom:70px;z-index:3;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:600 11.5px/1.3 var(--ar-font);color:var(--ar-text);display:grid;gap:3px}
 #legend[hidden]{display:none}
 #legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 #qType{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -542,7 +543,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #call small{font:500 12.5px/1.25 var(--ar-font);letter-spacing:0;text-transform:none;color:#d6dfeb}
 .res td.good{color:var(--ar-good)}.res td.bad{color:var(--ar-bad)}
 .chart{cursor:crosshair;touch-action:pan-y}
-#legend{bottom:66px}
+#legend{bottom:70px}
 .rl-body .res td:last-child{text-align:left;padding-left:12px;font-weight:500}
 .rl-body .res td:first-child{white-space:normal;min-width:64px}
 .hud-on.hud-on.hud-on #hud{display:block!important}
@@ -734,6 +735,14 @@ window.Rahmen = (function () {
         if (!keys) return fkSet(l, 'name');
         if (keys.indexOf(l) >= 0) return fkSet(l, null);
         fkSet(l, fkWords(fkName(l)).length ? 'dot' : 'hide');
+      });
+    }
+    // Schilder, die unter die Knöpfe oben rechts rutschen, ausblenden (Bug-Check 25.12.2026); nur durchsichtig, damit das Mass gleich bleibt
+    if (box && FK.el) {
+      var fr = FK.el.getBoundingClientRect();
+      ls.forEach(function (l) {
+        var r = l.getBoundingClientRect(), u = r.width > 0 && r.right > fr.left - 2 && r.left < fr.right + 2 && r.bottom > fr.top - 2 && r.top < fr.bottom + 2;
+        if (u !== l.hasAttribute('data-ar-u')) l.toggleAttribute('data-ar-u', u);
       });
     }
     var showV = FK.vals !== null ? FK.vals : FK.mode === 'all' || !FK.ctx || FK.ctx.step === 'Try it';
@@ -960,11 +969,11 @@ window.Rahmen = (function () {
       clearMarks();
       var ev = (items[k].acts || []).filter(function (a) { return /^t:/.test(a[0]); }).map(function (a) { return [+a[0].slice(2), a[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
       var sl = document.getElementById('tSl'), tb = document.getElementById('timebar');
-      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth) return;
+      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth || !sl.offsetWidth) return;
       var min = +sl.min || 0, max = +sl.max || 0; if (max <= min) return;
       var rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8, rows = [];
       ev.forEach(function (e) {
-        if (e[0] < min || e[0] > max) return;
+        if (!(e[0] >= min && e[0] <= max)) return;   // auch NaN: Knöpfe wie «t:first»
         var x = rs.left - rb.left + th + (rs.width - 2 * th) * (e[0] - min) / (max - min);
         var t = document.createElement('i'); t.className = 'rl-mk'; t.style.left = x + 'px'; tb.appendChild(t); mk.push(t);
         var lb = document.createElement('span'); lb.className = 'rl-ml'; lb.textContent = e[1]; lb.style.left = x + 'px'; tb.appendChild(lb); mk.push(lb);
@@ -1001,12 +1010,19 @@ window.ArLesen = (function () {
   var ZAHL = { ft: ['foot', 'feet'], kt: ['knot', 'knots'], KT: ['knot', 'knots'], kts: ['knot', 'knots'], NM: ['nautical mile', 'nautical miles'], km: ['kilometre', 'kilometres'], m: ['metre', 'metres'], cm: ['centimetre', 'centimetres'], mm: ['millimetre', 'millimetres'], kg: ['kilogram', 'kilograms'], t: ['tonne', 'tonnes'], lb: ['pound', 'pounds'], hPa: ['hectopascal', 'hectopascals'], min: ['minute', 'minutes'], h: ['hour', 'hours'], s: ['second', 'seconds'], psi: ['P S I', 'P S I'], bar: ['bar', 'bar'], kN: ['kilonewton', 'kilonewtons'], kW: ['kilowatt', 'kilowatts'], MW: ['megawatt', 'megawatts'], kVA: ['K V A', 'K V A'], V: ['volt', 'volts'], Hz: ['hertz', 'hertz'], kHz: ['kilohertz', 'kilohertz'], MHz: ['megahertz', 'megahertz'], GHz: ['gigahertz', 'gigahertz'], dB: ['decibel', 'decibels'], ms: ['millisecond', 'milliseconds'], 'µs': ['microsecond', 'microseconds'], 'µm': ['micrometre', 'micrometres'], Wh: ['watt-hour', 'watt-hours'], kWh: ['kilowatt-hour', 'kilowatt-hours'], mAh: ['milliampere-hour', 'milliampere-hours'], Ah: ['ampere-hour', 'ampere-hours'], rpm: ['R P M', 'R P M'], mSv: ['millisievert', 'millisieverts'], 'µSv': ['microsievert', 'microsieverts'], Nm: ['newton metre', 'newton metres'], l: ['litre', 'litres'], L: ['litre', 'litres'] };
   var EINHEIT = Object.keys(ZAHL).sort(function (a, b) { return b.length - a.length; }).join('|');
   var BUCHST = ' TAS CAS IAS EAS ILS IRS IRU INS APU MEL EDTO AOC AOA EPR EGT ITT IMC VMC UTC OFP IFR VFR ADF NDB VOR DME RMI HSI CDI RA TA DA DH MDA MDH SID ATS AIS AIP ATIS AFM POH CP PNR ETP ISO MTOM CG AC DC RVR LVP GPU PIO IDG CSD FMA FMS AIC ASI VSI OAT TAT SAT OEI AEO ';
+  var PISTE = { L: ' left', R: ' right', C: ' centre', '': '' };
   function sprich(t) {
     t = String(t).replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/[‐‑]/g, '-').replace(/\s+/g, ' ').trim();
     t = t.replace(/(\d)[ ’'](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3');
     t = t.replace(/(\d) ?([⁻]?)([⁴⁵⁶⁷⁸⁹])/g, function (_, z, m, h) { return z + ' to the power of ' + (m ? 'minus ' : '') + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(h); }).replace(/⅓/g, 'a third').replace(/⅔/g, 'two thirds').replace(/η/g, ' eta ');
     t = t.replace(/\bFL ?(\d{2,3})\b/g, function (_, d) { return 'flight level ' + d.split('').join(' '); });
-    t = t.replace(/\b(runway|rwy) (\d\d?)([LRC]?)\b/gi, function (_, r, d, s) { return 'runway ' + d.split('').join(' ') + ({ L: ' left', R: ' right', C: ' centre' }[s] || ''); }).replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
+    // Pistennummern, Ziffer für Ziffer: «09/27» (Gegenrichtung = 18 Unterschied), «runway 28», «runways 14, 28 and 16», «06L», «27R». «14C» nur, wenn es um Pisten geht (sonst Sitz, Zone …). Türen: «door 1L»
+    t = t.replace(/\b(\d\d)([LRC]?)\/(\d\d)([LRC]?)(?![\d/])/g, function (alles, a, x, b, y) { return +a && +b && Math.abs(a - b) === 18 && Math.max(a, b) <= 36 ? a.split('').join(' ') + PISTE[x] + ', ' + b.split('').join(' ') + PISTE[y] : alles; });
+    var zf = function (d, s) { return d.split('').join(' ') + PISTE[s || '']; }, piste = /\b(runways?|rwys?|parallels?)\b/i.test(t);
+    t = t.replace(new RegExp('\\b(runway|rwy)(s?) ((?:0?[1-9]|[12]\\d|3[0-6])[LRC]?(?:(?:, | and | or |, and |\\/)(?:0[1-9]|[12]\\d|3[0-6])[LRC]?(?!\\d|\\.\\d))*)(?![A-Za-z\\d]|[.,]\\d| ?(?:' + EINHEIT + '|%|°)(?![A-Za-z]))', 'gi'), function (_, r, mz, l) { return 'runway' + mz.toLowerCase() + ' ' + l.replace(/(\d\d?)([LRC]?)/gi, function (_, d, s) { return zf(d, s.toUpperCase()); }).replace(/\//g, ', '); });
+    t = t.replace(/(^|[\s(,/])(0[1-9]|[12]\d|3[0-6])([LRC])(?![A-Za-z\d-])/g, function (alles, v, d, s, pos, ganz) { return s === 'C' && (/\b(seat|row|zone|passenger|in) ?$/i.test(ganz.slice(0, pos)) || !(piste || (alles === ganz && /runway/i.test(document.title)) || new RegExp('\\b' + d + '[LR]\\b').test(ganz) || new RegExp('\\b' + zf(d) + ' (left|right)').test(ganz))) ? alles : (v === '/' ? ', ' : v) + zf(d, s); });
+    if (/\b(doors?|stairs|catering)\b/i.test(t)) t = t.replace(/(^|[\s(,/])([1-5])([LR])\b/g, function (_, v, d, s) { return (v === '/' ? ', ' : v) + d + PISTE[s]; });
+    t = t.replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
     t = t.replace(/ft\/min\b|\bfpm\b/g, 'feet per minute').replace(/\bft\/s\b/g, 'feet per second').replace(/\bm\/s²/g, 'metres per second squared').replace(/\bm\/s\b/g, 'metres per second').replace(/\bkm\/h\b/g, 'kilometres per hour').replace(/\bkm\/s\b/g, 'kilometres per second').replace(/€\/t\b/g, 'euros per tonne').replace(/kg\/m³/g, 'kilograms per cubic metre').replace(/kg\/m²/g, 'kilograms per square metre').replace(/\bg\/kg\b/g, 'grams per kilogram').replace(/\b(kg|t|l|lb)\/h\b/g, function (_, u) { return ZAHL[u][1] + ' per hour'; }).replace(/°\/s\b/g, ' degrees per second').replace(/°C\/(\d)/g, ' degrees Celsius per $1').replace(/\/min\b/g, ' per minute').replace(/\bm²/g, 'square metres').replace(/\bm³/g, 'cubic metres');
     t = t.replace(new RegExp('(\\d|½|¼|¾)( ?)(' + EINHEIT + ')(?![A-Za-z0-9µ²³])', 'g'), function (alles, z, l, u, pos, ganz) { if (!l && /^(m|t|s|h|l|L|V)$/.test(u) && /[A-Za-z-]\d*$/.test(ganz.slice(Math.max(0, pos - 6), pos + 1).replace(/\d+$/, ''))) return alles; return z + ' ' + ZAHL[u][/(^|[^\d.,])$/.test(ganz.slice(Math.max(0, pos - 1), pos)) && z === '1' ? 0 : 1]; });
     t = t.replace(/ ?°C\b/g, ' degrees Celsius').replace(/ ?°F\b/g, ' degrees Fahrenheit').replace(/(\d) ?°([NSEW])\b/g, function (_, z, r) { return z + ' degrees ' + { N: 'north', S: 'south', E: 'east', W: 'west' }[r]; }).replace(/ ?°/g, ' degrees').replace(/(^|[^\d])1 degrees/g, '$11 degree');

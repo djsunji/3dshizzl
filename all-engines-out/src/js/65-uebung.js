@@ -52,7 +52,7 @@ function landedFly() {
 }
 const flyCan = () => U && !U.over && U.ph === 'glide';
 function flyCmd(c) {
-  if (!flyCan()) return; if (c === 'line') { U.line = !U.line; if (!U.line) U.bt = 0; } else if (c[0] === 'b') { U.line = false; U.bt = +c.slice(1); } else if (c === 'left' || c === 'right') { U.line = false; U.bt = clamp(Math.round(U.bt / 15) * 15 + (c === 'left' ? -15 : 15), -30, 30); }
+  if (!flyCan()) return; if (c === 'line') { U.line = !U.line; if (!U.line) U.bt = 0; } else if (c[0] === 'b' && c !== 'best') { U.line = false; U.bt = +c.slice(1); } else if (c === 'left' || c === 'right') { U.line = false; U.bt = clamp(Math.round(U.bt / 15) * 15 + (c === 'left' ? -15 : 15), -30, 30); }
   else if (c === 'slat') U.cT = U.cT ? 2 : 1; else if (c === 'gear') { if (!U.gT) { U.gT = 1; say('blue', 'Gear', 'Falls by gravity, no way back', 5000); } } else if (c === 'fast') U.tgt = 280; else if (c === 'best') U.tgt = null;
   S.play = true; syncUi();
 }

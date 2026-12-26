@@ -18,7 +18,7 @@ Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «
 Gewünscht von Dejan am 24.12.2026 für alle Apps, ausdrücklich ohne Hintergrundton und Geräusche. Es ist der letzte Teil von `rahmen.js` («==== Vorlesen») und kommt beim Bauen in jede Seite, auch in die Wetter-Apps (`gemeinsam/wetter/build.js` schneidet den Teil heraus). Ein neues Modell muss dafür nichts tun.
 
 - «Read aloud» steht in jedem Lektionsschritt und bei den Erklärungen der Flugzeug- und Triebwerksseiten. Es spricht die Stimme des Geräts (`speechSynthesis`), der gelesene Absatz ist hinterlegt, das Tempo ist wählbar (gespeichert als `ar-read-rate`). Nach «Next» liest es von selbst weiter, nach einer Antwort liest es die Erklärung.
-- `ArLesen.sprich()` macht aus Einheiten, Zeichen und Abkürzungen gesprochene Wörter («FL350» → «flight level 3 5 0»). Ein eigener Behälter mit einer Überschrift `h2` bekommt den Knopf mit `ArLesen.beobachte(el)`.
+- `ArLesen.sprich()` macht aus Einheiten, Zeichen und Abkürzungen gesprochene Wörter («FL350» → «flight level 3 5 0», «runway 27R» → «runway 2 7 right», «door 1L» → «door 1 left»). Ein eigener Behälter mit einer Überschrift `h2` bekommt den Knopf mit `ArLesen.beobachte(el)`.
 
 ## Durchsichtige Menschen im Cockpit
 
